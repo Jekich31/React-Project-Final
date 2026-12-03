@@ -5,7 +5,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { RouterProvider } from "react-router"
 import axios from "axios"
 import { router } from "./router"
-import "./styles/global.css"
+import "./index.css"
 
 const queryClient = new QueryClient({
   defaultOptions: {

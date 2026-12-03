@@ -1,5 +1,5 @@
 import type { CurrentWeatherDTO } from "../types/weather.types"
-import styles from "./NearbyPlacesGrid.module.css"
+
 interface NearbyPlacesGridProps {
   places: CurrentWeatherDTO[]
   isLoading: boolean
@@ -8,19 +8,19 @@ interface NearbyPlacesGridProps {
 
 export function NearbyPlacesGrid({ places, isLoading, onSelectCity }: NearbyPlacesGridProps) {
   return (
-    <section className={styles.card + " " + styles.nearbySection} aria-label="Сусідні міста">
-      <h2 className={styles.sectionTitle}>Сусідні міста</h2>
+    <section className="card nearby-section" aria-label="Сусідні міста">
+      <h2 className="section-title">Сусідні міста</h2>
 
       {isLoading && places.length === 0 ? (
-        <div className={styles.nearbyGrid}>
+        <div className="nearby-grid">
           {Array.from({ length: 4 }).map((_, idx) => (
-            <div key={idx} className={styles.nearbyCard + " " + styles.skeletonCard}>
+            <div key={idx} className="nearby-card skeleton-card">
               Завантаження...
             </div>
           ))}
         </div>
       ) : (
-        <div className={styles.nearbyGrid}>
+        <div className="nearby-grid">
           {places.slice(0, 4).map((place) => {
             const condition = place.weather[0]
             const iconUrl = condition
@@ -31,22 +31,22 @@ export function NearbyPlacesGrid({ places, isLoading, onSelectCity }: NearbyPlac
               <button
                 key={`${place.id}-${place.name}`}
                 type="button"
-                className={styles.nearbyCard}
+                className="nearby-card"
                 onClick={() => onSelectCity(place.name)}
               >
-                <div className={styles.nearbyTop}>
-                  <span className={styles.nearbyCity}>{place.name}</span>
-                  <strong className={styles.nearbyTemp}>{Math.round(place.main.temp)}°C</strong>
+                <div className="nearby-top">
+                  <span className="nearby-city">{place.name}</span>
+                  <strong className="nearby-temp">{Math.round(place.main.temp)}°C</strong>
                 </div>
-                <div className={styles.nearbyBottom}>
+                <div className="nearby-bottom">
                   {iconUrl && (
                     <img
                       src={iconUrl}
                       alt={condition?.description ?? place.name}
-                      className={styles.nearbyIcon}
+                      className="nearby-icon"
                     />
                   )}
-                  <span className={styles.nearbyDesc}>{condition?.description ?? ""}</span>
+                  <span className="nearby-desc">{condition?.description ?? ""}</span>
                 </div>
               </button>
             )

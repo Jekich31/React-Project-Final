@@ -1,7 +1,7 @@
 import { Droplets, Gauge, Sunrise, Sunset, Wind } from "lucide-react"
 import type { CurrentWeatherDTO } from "../types/weather.types"
 import { degToCompass, formatCityTime, formatDayDuration } from "../utils/weatherFormatters"
-import styles from "./CurrentWeatherCard.module.css"
+
 interface CurrentWeatherCardProps {
   data: CurrentWeatherDTO
 }
@@ -13,82 +13,82 @@ export function CurrentWeatherCard({ data }: CurrentWeatherCardProps) {
     : undefined
 
   return (
-    <section className={styles.card} aria-label="Поточна погода">
-      <div className={styles.currentMain}>
+    <section className="card current-weather-card" aria-label="Поточна погода">
+      <div className="current-main">
         <div>
-          <div className={styles.currentLocationRow}>
-            <h1 className={styles.cityTitle}>
+          <div className="current-location-row">
+            <h1 className="city-title">
               {data.name}, {data.sys.country}
             </h1>
-            <span className={styles.localTimeBadge}>
-              Місцевий час: {formatCityTime(data.dt, data.timezone)}
+            <span className="local-time-badge">
+             Місцевий час: {formatCityTime(Math.floor(Date.now() / 1000), data.timezone)}
             </span>
           </div>
-          <p className={styles.weatherDesc}>{condition?.description ?? "—"}</p>
+          <p className="weather-desc">{condition?.description ?? "—"}</p>
         </div>
 
-        <div className={styles.tempBlock}>
+        <div className="temp-block">
           {iconUrl && (
             <img
               src={iconUrl}
               alt={condition?.description ?? data.name}
-              className={styles.weatherIcon}
+              className="weather-icon-lg"
             />
           )}
           <div>
-            <div className={styles.tempNow}>{Math.round(data.main.temp)}°C</div>
-            <div className={styles.tempFeels}>Відчувається як {Math.round(data.main.feels_like)}°C</div>
+            <div className="temp-now">{Math.round(data.main.temp)}°C</div>
+            <div className="temp-feels">Відчувається як {Math.round(data.main.feels_like)}°C</div>
           </div>
         </div>
       </div>
 
-      <div className={styles.metricsGrid}>
-        <div className={styles.metricItem}>
+      <div className="metrics-grid">
+        <div className="metric-item">
           <Wind size={18} aria-hidden="true" />
           <div>
-            <span className={styles.metricLabel}>Вітер</span>
-            <strong className={styles.metricValue}>
+            <span className="metric-label">Вітер</span>
+            <strong className="metric-value">
               {data.wind.speed.toFixed(1)} м/с · {degToCompass(data.wind.deg)}
             </strong>
           </div>
         </div>
 
-        <div className={styles.metricItem}>
+        <div className="metric-item">
           <Sunrise size={18} aria-hidden="true" />
           <div>
-            <span className={styles.metricLabel}>Схід сонця</span>
-            <strong className={styles.metricValue}>
+            <span className="metric-label">Схід сонця</span>
+            <strong className="metric-value">
               {formatCityTime(data.sys.sunrise, data.timezone)}
             </strong>
           </div>
         </div>
 
-        <div className={styles.metricItem}>
+        <div className="metric-item">
           <Sunset size={18} aria-hidden="true" />
           <div>
-            <span className={styles.metricLabel}>Захід сонця</span>
-            <strong className={styles.metricValue}>
+            <span className="metric-label">Захід сонця</span>
+            <strong className="metric-value">
               {formatCityTime(data.sys.sunset, data.timezone)}
             </strong>
           </div>
         </div>
 
-        <div className={styles.metricItem}>
+        <div className="metric-item">
           <Gauge size={18} aria-hidden="true" />
           <div>
-            <span className={styles.metricLabel}>Тривалість дня</span>
-            <strong className={styles.metricValue}>
+            <span className="metric-label">Тривалість дня</span>
+            <strong className="metric-value">
               {formatDayDuration(data.sys.sunrise, data.sys.sunset)}
             </strong>
           </div>
         </div>
 
         {typeof data.main.humidity === "number" && (
-          <div className={styles.metricItem}>
+          <div className="metric-item">
             <Droplets size={18} aria-hidden="true" />
             <div>
-              <span className={styles.metricLabel}>Вологість</span>
-              <strong className={styles.metricValue}>{data.main.humidity}%</strong>
+              <span className="metric-label">Вологість</span>
+              <strong className="metric-value">{data.main.humidity}%</strong>
             </div>
           </div>
         )}

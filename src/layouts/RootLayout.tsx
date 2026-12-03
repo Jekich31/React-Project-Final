@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useSearchParams } from "react-router"
 import { CloudSun } from "lucide-react"
 import { SearchCityForm } from "../components/SearchCityForm"
-import styles from "./RootLayout.module.css"
+
 export function RootLayout() {
   const [searchParams, setSearchParams] = useSearchParams()
   const currentCity = searchParams.get("city")?.trim() ?? ""
@@ -16,27 +16,27 @@ export function RootLayout() {
     : "/forecast"
 
   return (
-    <div className={styles.appShell}>
-      <header className={styles.appHeader}>
-        <div className={styles.headerInner}>
-          <NavLink to={todayHref} end className={styles.brandLink}>
+    <div className="app-shell">
+      <header className="app-header">
+        <div className="header-inner">
+          <NavLink to={todayHref} end className="brand-link">
             <CloudSun size={26} aria-hidden="true" />
             <span>My Weather</span>
           </NavLink>
 
           <SearchCityForm currentCity={currentCity} onSelectCity={handleSelectCity} />
 
-          <nav className={styles.navTabs} aria-label="Основна навігація">
+          <nav className="nav-tabs" aria-label="Основна навігація">
             <NavLink
               to={todayHref}
               end
-              className={({ isActive }) => `${styles.navTab} ${isActive ? styles.navTabActive : ""}`}
+              className={({ isActive }) => `nav-tab ${isActive ? "nav-tab--active" : ""}`}
             >
               Сьогодні
             </NavLink>
             <NavLink
               to={forecastHref}
-              className={({ isActive }) => `${styles.navTab} ${isActive ? styles.navTabActive : ""}`}
+              className={({ isActive }) => `nav-tab ${isActive ? "nav-tab--active" : ""}`}
             >
               5 днів
             </NavLink>
@@ -44,7 +44,7 @@ export function RootLayout() {
         </div>
       </header>
 
-      <main className={styles.appMain}>
+      <main className="app-main">
         <Outlet />
       </main>
     </div>

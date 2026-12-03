@@ -1,23 +1,24 @@
 import { useEffect, useMemo, useState } from "react"
-import { useQueries, useQuery } from "@tanstack/react-query"
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
 import axios from "axios"
 import {
   getCurrentWeatherByCity,
   getCurrentWeatherByCoords,
   getForecastByCity,
-  getNearbyPlacesByCoords,
+  getNearbyCityNamesByCoords,
 } from "../api/weatherApi"
 import { CityNotFoundState } from "../components/CityNotFoundState"
 import { CurrentWeatherCard } from "../components/CurrentWeatherCard"
 import { HourlyForecastList } from "../components/HourlyForecastList"
 import { NearbyPlacesGrid } from "../components/NearbyPlacesGrid"
-import type { Coords } from "../types/weather.types"
+import type { Coords, CurrentWeatherDTO } from "../types/weather.types"
 import { getShiftedDateKey } from "../utils/weatherFormatters"
 
 const DEFAULT_CITY = "Vinnytsia"
 
 export function TodayPage() {
+  const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
   const cityParam = searchParams.get("city")?.trim() ?? ""
 
@@ -85,16 +86,16 @@ export function TodayPage() {
     enabled: Boolean(resolvedCityName) && !isNotFound,
   })
 
-  const nearbyMetaQuery = useQuery({
+  const nearbyNamesQuery = useQuery({
     queryKey: [
       "weather",
-      "nearby-meta",
+      "nearby-names",
       activeCurrent?.coord.lat,
       activeCurrent?.coord.lon,
       activeCurrent?.name,
     ],
     queryFn: () =>
-      getNearbyPlacesByCoords(
+      getNearbyCityNamesByCoords(
         activeCurrent!.coord.lat,
         activeCurrent!.coord.lon,
         activeCurrent!.name,
@@ -102,30 +103,23 @@ export function TodayPage() {
     enabled: Boolean(activeCurrent),
   })
 
-  const fallbackCityQueries = useQueries({
-    queries: (nearbyMetaQuery.data?.mode === "fallback"
-      ? nearbyMetaQuery.data.fallbackCities
-      : []
-    ).map((fbCity) => ({
-      queryKey: ["weather", "current", fbCity],
-      queryFn: () => getCurrentWeatherByCity(fbCity),
+  const nearbyCityQueries = useQueries({
+    queries: (nearbyNamesQuery.data ?? []).map((cityName) => ({
+      queryKey: ["weather", "current", cityName],
+      queryFn: () => getCurrentWeatherByCity(cityName),
     })),
   })
 
-  const nearbyPlaces = useMemo(() => {
-    if (!nearbyMetaQuery.data) return []
-    if (nearbyMetaQuery.data.mode === "find") {
-      return nearbyMetaQuery.data.places
-    }
-    return fallbackCityQueries
-      .map((q) => q.data)
-      .filter((item): item is NonNullable<typeof item> => Boolean(item))
-  }, [nearbyMetaQuery.data, fallbackCityQueries])
+  const nearbyPlaces = useMemo(
+    () =>
+      nearbyCityQueries
+        .map((q) => q.data)
+        .filter((item): item is CurrentWeatherDTO => Boolean(item)),
+    [nearbyCityQueries],
+  )
 
   const isNearbyLoading =
-    nearbyMetaQuery.isLoading ||
-    (nearbyMetaQuery.data?.mode === "fallback" &&
-      fallbackCityQueries.some((q) => q.isLoading))
+    nearbyNamesQuery.isLoading || nearbyCityQueries.some((q) => q.isLoading)
 
   const todayHourlyItems = useMemo(() => {
     if (!forecastQuery.data || !activeCurrent) return []
@@ -138,6 +132,10 @@ export function TodayPage() {
   }, [forecastQuery.data, activeCurrent])
 
   const handleSelectCity = (cityName: string) => {
+    const matched = nearbyPlaces.find((p) => p.name === cityName)
+    if (matched) {
+      queryClient.setQueryData(["weather", "current", matched.name], matched)
+    }
     setSearchParams({ city: cityName })
   }
 
@@ -151,19 +149,19 @@ export function TodayPage() {
 
   if (isCurrentLoading) {
     return (
-      <div className="page-stack">
-        <div className="card skeleton-card">Завантаження поточної погоди...</div>
-        <div className="card skeleton-card">Завантаження погодинного прогнозу...</div>
+      <div className="pageStack">
+        <div className="card skeletonCard">Завантаження поточної погоди...</div>
+        <div className="card skeletonCard">Завантаження погодинного прогнозу...</div>
       </div>
     )
   }
 
   if (isCurrentError || !activeCurrent) {
     return (
-      <section className="card error-box" role="alert">
+      <section className="card errorBox" role="alert">
         <h2>Не вдалося завантажити погоду</h2>
         <p>Перевірте підключення до мережі або правильність ключа API у файлі .env.</p>
-        <button type="button" className="primary-btn" onClick={handleResetDefaultCity}>
+        <button type="button" className="primaryBtn" onClick={handleResetDefaultCity}>
           Спробувати для {DEFAULT_CITY}
         </button>
       </section>
@@ -171,7 +169,7 @@ export function TodayPage() {
   }
 
   return (
-    <div className="page-stack">
+    <div className="pageStack">
       <CurrentWeatherCard data={activeCurrent} />
 
       <HourlyForecastList

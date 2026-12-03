@@ -1,5 +1,5 @@
 import type { DailyForecastGroup } from "../types/weather.types"
-import styles from "./DailyForecastCards.module.css"
+
 interface DailyForecastCardsProps {
   days: DailyForecastGroup[]
   selectedDate: string
@@ -12,9 +12,9 @@ export function DailyForecastCards({
   onSelectDate,
 }: DailyForecastCardsProps) {
   return (
-    <section className={styles.card + " " + styles.dailySection} aria-label="Прогноз на 5 днів">
-      <h2 className={styles.sectionTitle}>Прогноз на 5 днів</h2>
-      <div className={styles.dailyGrid}>
+    <section className="card daily-section" aria-label="Прогноз на 5 днів">
+      <h2 className="section-title">Прогноз на 5 днів</h2>
+      <div className="daily-grid">
         {days.map((day) => {
           const isSelected = day.dateKey === selectedDate
           const iconUrl = `https://openweathermap.org/img/wn/${day.icon}@2x.png`
@@ -23,17 +23,17 @@ export function DailyForecastCards({
             <button
               key={day.dateKey}
               type="button"
-              className={styles.dailyCard + " " + (isSelected ? styles.dailyCardActive : "")}
+              className={`daily-card ${isSelected ? "daily-card--active" : ""}`}
               aria-pressed={isSelected}
               onClick={() => onSelectDate(day.dateKey)}
             >
-              <span className={styles.dailyLabel}>{day.label}</span>
-              <img src={iconUrl} alt={day.description} className={styles.dailyIcon} />
-              <div className={styles.dailyTemps}>
-                <span className={styles.tempMax}>{day.maxTemp}°</span>
-                <span className={styles.tempMin}>{day.minTemp}°</span>
+              <span className="daily-label">{day.label}</span>
+              <img src={iconUrl} alt={day.description} className="daily-icon" />
+              <div className="daily-temps">
+                <span className="temp-max">{day.maxTemp}°</span>
+                <span className="temp-min">{day.minTemp}°</span>
               </div>
-              <span className={styles.dailyDesc}>{day.description}</span>
+              <span className="daily-desc">{day.description}</span>
             </button>
           )
         })}

@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Search } from "lucide-react"
 import { z } from "zod"
-import styles from"./SearchCityForm.module.css"
+
 const searchSchema = z.object({
   city: z
     .string()
@@ -41,22 +41,22 @@ export function SearchCityForm({ currentCity, onSelectCity }: SearchCityFormProp
   }
 
   return (
-    <form className={styles.searchForm} onSubmit={handleSubmit(onSubmit)} noValidate>
-      <div className={styles.searchInputWrap}>
-        <Search size={18} className={styles.searchIcon} aria-hidden="true" />
+    <form className="search-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <div className="search-input-wrap">
+        <Search size={18} className="search-icon" aria-hidden="true" />
         <input
           type="text"
-          className={styles.searchInput}
+          className="search-input"
           placeholder="Пошук міста..."
           aria-label="Пошук міста"
           {...register("city")}
         />
-        <button type="submit" className={styles.searchBtn} disabled={isSubmitting}>
+        <button type="submit" className="search-btn" disabled={isSubmitting}>
           Знайти
         </button>
       </div>
       {errors.city && (
-        <p className={styles.searchError} role="alert">
+        <p className="search-error" role="alert">
           {errors.city.message}
         </p>
       )}

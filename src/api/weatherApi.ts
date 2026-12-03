@@ -43,31 +43,44 @@ export const getForecastByCity = async (city: string): Promise<ForecastResponseD
   return data
 }
 
-export interface NearbyPlacesResult {
-  mode: "find" | "fallback"
-  places: CurrentWeatherDTO[]
-  fallbackCities: string[]
+function isRegionOrArea(name: string): boolean {
+  const lower = name.toLowerCase()
+  return (
+    lower.includes("oblast") ||
+    lower.includes("raion") ||
+    lower.includes("region") ||
+    lower.includes("область") ||
+    lower.includes("район")
+  )
 }
 
-export const getNearbyPlacesByCoords = async (
+export const getNearbyCityNamesByCoords = async (
   lat: number,
   lon: number,
   excludeCityName?: string,
-): Promise<NearbyPlacesResult> => {
+): Promise<string[]> => {
+  const excluded = (excludeCityName ?? "").toLowerCase()
+  const result: string[] = []
+  const seen = new Set<string>()
+
+  const addCity = (name: string) => {
+    const trimmed = name.trim()
+    const lower = trimmed.toLowerCase()
+    if (!trimmed || lower === excluded || seen.has(lower) || isRegionOrArea(trimmed)) {
+      return false
+    }
+    seen.add(lower)
+    result.push(trimmed)
+    return true
+  }
+
   try {
     const { data } = await weatherClient.get<FindResponseDTO>("/find", {
-      params: { lat, lon, cnt: 6 },
+      params: { lat, lon, cnt: 10 },
     })
-    const filtered = (data.list ?? [])
-      .filter((item) => item.name.toLowerCase() !== (excludeCityName ?? "").toLowerCase())
-      .slice(0, 4)
-
-    if (filtered.length >= 4) {
-      return {
-        mode: "find",
-        places: filtered,
-        fallbackCities: [],
-      }
+    for (const item of data.list ?? []) {
+      addCity(item.name)
+      if (result.length === 4) return result
     }
   } catch (error) {
     if (axios.isAxiosError(error)) {
@@ -78,13 +91,10 @@ export const getNearbyPlacesByCoords = async (
     }
   }
 
-  const fallbackCities = FALLBACK_NEARBY_CITIES.filter(
-    (c) => c.toLowerCase() !== (excludeCityName ?? "").toLowerCase(),
-  ).slice(0, 4)
-
-  return {
-    mode: "fallback",
-    places: [],
-    fallbackCities,
+  for (const fbCity of FALLBACK_NEARBY_CITIES) {
+    addCity(fbCity)
+    if (result.length === 4) break
   }
+
+  return result
 }

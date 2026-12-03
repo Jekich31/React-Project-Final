@@ -1,4 +1,3 @@
-import styles from "./HourlyForecastList.module.css"
 import type { ForecastItemDTO } from "../types/weather.types"
 import { degToCompass, formatCityTime } from "../utils/weatherFormatters"
 
@@ -14,13 +13,13 @@ export function HourlyForecastList({
   timezone,
 }: HourlyForecastListProps) {
   return (
-    <section className={styles.hourlySection} aria-label={title}>
-      <h2 className={styles.sectionTitle}>{title}</h2>
+    <section className="card hourly-section" aria-label={title}>
+      <h2 className="section-title">{title}</h2>
 
       {items.length === 0 ? (
-        <p className={styles.emptyText}>Для цього періоду немає доступних інтервалів прогнозу.</p>
+        <p className="empty-text">Для цього періоду немає доступних інтервалів прогнозу.</p>
       ) : (
-        <div className={styles.hourlyStrip} role="list">
+        <div className="hourly-strip" role="list">
           {items.map((item) => {
             const condition = item.weather[0]
             const iconUrl = condition
@@ -28,18 +27,18 @@ export function HourlyForecastList({
               : undefined
 
             return (
-              <div key={item.dt} className={styles.hourlySlot} role="listitem">
-                <span className={styles.hourlyTime}>{formatCityTime(item.dt, timezone)}</span>
+              <div key={item.dt} className="hourly-slot" role="listitem">
+                <span className="hourly-time">{formatCityTime(item.dt, timezone)}</span>
                 {iconUrl && (
                   <img
                     src={iconUrl}
                     alt={condition?.description ?? ""}
-                    className={styles.hourlyIcon}
+                    className="hourly-icon"
                   />
                 )}
-                <strong className={styles.hourlyTemp}>{Math.round(item.main.temp)}°C</strong>
-                <span className={styles.hourlyDesc}>{condition?.description ?? ""}</span>
-                <span className={styles.hourlyWind}>
+                <strong className="hourly-temp">{Math.round(item.main.temp)}°C</strong>
+                <span className="hourly-desc">{condition?.description ?? ""}</span>
+                <span className="hourly-wind">
                   {item.wind.speed.toFixed(1)} м/с, {degToCompass(item.wind.deg)}
                 </span>
               </div>
